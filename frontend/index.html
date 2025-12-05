@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bus Route</title>
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+    <!-- Leaflet -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <!-- Trang 1 / Hero -->
+    <div class="hero-section" id="home">
+      <div class="overlay"></div>
+
+      <!-- Site-logo: chỉ nằm trong hero -->
+      <div class="site-logo">
+        <img src="/static/LogoUTE.png" alt="LogoUTE" />
+      </div>
+
+      <!-- Navbar (ôm sát nội dung) -->
+      <nav class="navbar">
+        <div class="container">
+          <div class="navbar-links">
+            <ul>
+              <li><a href="#home">Home</a></li>
+              <li><a href="#Features">Features</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <h1 class="content">Bus Route</h1>
+      <img src="/static/City.png" alt="Bus Route Planner" class="bg-image" />
+
+      <div class="search-card shadow">
+        <div class="row g-3 align-items-center">
+          <div class="col-md">
+            <div
+              class="form-control d-flex align-items-center search-input position-relative"
+            >
+              <i class="bi bi-geo-alt text-success me-2"></i>
+              <input
+                id="pickup"
+                type="text"
+                class="border-0 flex-grow-1"
+                placeholder="Select Pickup Point"
+                autocomplete="off"
+              />
+              <ul id="pickupList" class="suggest-list"></ul>
+            </div>
+          </div>
+
+          <div class="col-auto">
+            <button
+              class="btn btn-outline-light rounded-circle swap-button"
+              aria-label="Swap"
+              type="button"
+            >
+              <i class="bi bi-arrow-left-right"></i>
+            </button>
+          </div>
+
+          <div class="col-md">
+            <div
+              class="form-control d-flex align-items-center search-input position-relative"
+            >
+              <i class="bi bi-geo text-success me-2"></i>
+              <input
+                id="dropoff"
+                type="text"
+                class="border-0 flex-grow-1"
+                placeholder="Select Dropping Point"
+                aria-label="Dropping point"
+                autocomplete="off"
+              />
+              <!-- danh sách gợi ý dropoff -->
+              <ul id="dropoffList" class="suggest-list"></ul>
+            </div>
+          </div>
+
+          <div class="col-md-auto">
+            <button class="btn btn-success px-4 search-btn" type="button">
+              <i class="bi bi-search"></i> Search
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Alert (hidden by default) -->
+      <div
+        id="searchAlert"
+        class="fx-alert"
+        role="alert"
+        aria-live="polite"
+        aria-hidden="true"
+      >
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Please fill in both pickup and drop-off points.
+      </div>
+
+      <!-- Bus animation (CHỈ CHẠY TRONG HERO) -->
+      <div id="bus-track" aria-hidden="true">
+        <img src="/static/Bus.png" alt="Bus" class="bus-sprite" />
+      </div>
+    </div>
+
+    <!-- Trang 2: Features -->
+    <section id="Features" class="py-5">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Features</span>
+        </div>
+
+        <div class="text-center mb-4">
+          <h2 class="hiw-title">Get Your Bus In 2 Steps</h2>
+          <p class="hiw-subtitle">
+            A quick and simple way to plan your trip — just search and choose
+            your bus.
+          </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+          <div class="col-12 col-lg-6">
+            <a class="step-card reveal" tabindex="0" href="./test">
+              <div class="step-icon">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span class="step-badge">01</span>
+              </div>
+              <h3 class="step-title">Search Your Bus</h3>
+              <p class="step-desc">
+                Choose your origin and destination to find available buses.
+              </p>
+            </a>
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <a class="step-card reveal" style="--delay: 0.1s" href="./search">
+              <div class="step-icon">
+                <i class="bi bi-bus-front-fill"></i>
+                <span class="step-badge">02</span>
+              </div>
+              <h3 class="step-title">Choose Bus Route</h3>
+              <p class="step-desc">
+                Compare options and pick the bus route that fits your time.
+              </p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trang 3: About -->
+    <section id="about">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">About</span>
+          <h2 class="section-title">Our small team</h2>
+          <p class="section-subtitle">
+            We help you navigate the city with confidence — fast search, clear
+            routes, and delightful design tailored for everyday commuters.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card reveal">
+            <h3 class="mb-2 fw-bold">Why we built this</h3>
+            <p class="text-secondary mb-3">
+              Public transport should be effortless. That’s why we combine clean
+              UI, accurate data and modern web tech to make your bus planning a
+              breeze.
+            </p>
+
+            <ul class="about-list">
+              <li>
+                <i class="bi bi-check2-circle"></i> Real-time friendly UI with
+                smooth interactions.
+              </li>
+              <li>
+                <i class="bi bi-check2-circle"></i> Clear steps to search and
+                choose the best route.
+              </li>
+              <li>
+                <i class="bi bi-check2-circle"></i> Built for performance: fast,
+                responsive, accessible.
+              </li>
+            </ul>
+
+            <!-- <div class="stats">
+              <div class="stat">
+                <div class="num">20+</div>
+                <div class="label">Districts Covered</div>
+              </div>
+              <div class="stat">
+                <div class="num">120k</div>
+                <div class="label">Monthly Searches</div>
+              </div>
+              <div class="stat">
+                <div class="num">99.9%</div>
+                <div class="label">Uptime</div>
+              </div>
+            </div> -->
+          </div>
+
+          <div id="carouselExampleDark" class="carousel carousel-dark slide">
+            <div class="carousel-indicators">
+              <button
+                type="button"
+                data-bs-target="#carouselExampleDark"
+                data-bs-slide-to="0"
+                class="active"
+                aria-current="true"
+                aria-label="Slide 1"
+              ></button>
+              <button
+                type="button"
+                data-bs-target="#carouselExampleDark"
+                data-bs-slide-to="1"
+                aria-label="Slide 2"
+              ></button>
+            </div>
+            <div class="carousel-inner">
+              <div class="carousel-item active" data-bs-interval="10000">
+                <img
+                  src="./static/Khoa.png"
+                  class="d-block w-100"
+                  alt="avtKhoa"
+                />
+                <div class="carousel-caption d-none d-md-block">
+                  <h5>Trương Đình Khoa</h5>
+                  <p>Student ID: 23110034</p>
+                </div>
+              </div>
+              <div class="carousel-item" data-bs-interval="2000">
+                <img
+                  src="./static/Khang.png"
+                  class="d-block w-100"
+                  alt="avtKhang"
+                />
+                <div class="carousel-caption d-none d-md-block">
+                  <h5>Trịnh Hoàng Khang</h5>
+                  <p>Student ID: 23110030</p>
+                </div>
+              </div>
+            </div>
+            <button
+              class="carousel-control-prev"
+              type="button"
+              data-bs-target="#carouselExampleDark"
+              data-bs-slide="prev"
+            >
+              <span
+                class="carousel-control-prev-icon"
+                aria-hidden="true"
+              ></span>
+              <span class="visually-hidden">Previous</span>
+            </button>
+            <button
+              class="carousel-control-next"
+              type="button"
+              data-bs-target="#carouselExampleDark"
+              data-bs-slide="next"
+            >
+              <span
+                class="carousel-control-next-icon"
+                aria-hidden="true"
+              ></span>
+              <span class="visually-hidden">Next</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trang 4: Contact -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Contact</span>
+          <h2 class="section-title">Let’s get in touch</h2>
+          <p class="section-subtitle">
+            Have feedback or a partnership idea? Drop us a message — we read
+            every one.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Form -->
+          <div class="contact-card reveal">
+            <h3>Send us a message</h3>
+            <p>We’ll get back to you as soon as possible.</p>
+
+            <form
+              onsubmit="event.preventDefault(); alert('Thanks for your message!');"
+            >
+              <div class="form-group">
+                <label class="form-label" for="name">Your Name</label>
+                <input
+                  class="input"
+                  id="name"
+                  type="text"
+                  placeholder="Nguyen Van A"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input
+                  class="input"
+                  id="email"
+                  type="email"
+                  placeholder="nguyenvana@example.com"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="topic">Topic</label>
+                <select class="select" id="topic">
+                  <option>General</option>
+                  <option>Feature request</option>
+                  <option>Partnership</option>
+                  <option>Report an issue</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="message">Message</label>
+                <textarea
+                  class="textarea"
+                  id="message"
+                  placeholder="Tell us more..."
+                ></textarea>
+              </div>
+
+              <button class="btn-primary" type="submit">
+                <i class="bi bi-send-fill" aria-hidden="true"></i> Send Message
+              </button>
+            </form>
+          </div>
+
+          <!-- Map FULL -->
+          <div class="map-card reveal delay-1">
+            <div id="map" aria-label="Office map"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container">
+        © <span id="y"></span> Bus Route • Built for comfy city travel
+      </div>
+    </footer>
+
+    <!-- Reveal on scroll + year -->
+    <script>
+      (function () {
+        const items = document.querySelectorAll(".reveal");
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add("show");
+                io.unobserve(en.target);
+              }
+            }),
+          { threshold: 0.12 }
+        );
+        items.forEach((el) => io.observe(el));
+        document.getElementById("y").textContent = new Date().getFullYear();
+      })();
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!-- Leaflet -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+
+    <!-- Map init (HCMUTE) -->
+    <script>
+      // ===== Leaflet map (giữ nguyên phần map của bạn) =====
+      const HCMUTE = [10.8505, 106.7717];
+      const map = L.map("map", { scrollWheelZoom: false });
+      map.setView(HCMUTE, 16);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap",
+      }).addTo(map);
+      L.marker(HCMUTE)
+        .addTo(map)
+        .bindPopup("HCMC - University of Technology and Education")
+        .openPopup();
+
+      // ====== Autocomplete helpers ======
+      // Bounding box HCMC (xấp xỉ): west, north, east, south
+      const HCMC_BBOX = {
+        west: 106.58,
+        north: 10.95,
+        east: 106.87,
+        south: 10.63,
+      };
+
+      function escapeHTML(s = "") {
+        return s.replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c])
+        );
+      }
+
+      // Tùy bạn có các hàm này không; nếu chưa, tạm nặc danh
+      function placeStart(lat, lng) {
+        /* TODO: đặt marker start */
+      }
+      function placeGoal(lat, lng) {
+        /* TODO: đặt marker goal  */
+      }
+      function ping(lat, lng, color) {
+        /* TODO: hiệu ứng ping   */
+      }
+
+      async function fetchSugg(q, which) {
+        const viewbox = `${HCMC_BBOX.west},${HCMC_BBOX.north},${HCMC_BBOX.east},${HCMC_BBOX.south}`;
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+          q
+        )}&format=json&limit=8&bounded=1&viewbox=${viewbox}`;
+        let data = [];
+        try {
+          const res = await fetch(url, {
+            headers: {
+              Accept: "application/json",
+              "Accept-Language": "vi",
+              "User-Agent": "hcm-bus-route-demo/1.0",
+            },
+          });
+          data = await res.json();
+        } catch (e) {
+          /* bỏ qua */
+        }
+
+        const list = which === "pickup" ? pickupList : dropoffList;
+        list.innerHTML = "";
+        data.forEach((it) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<b>${escapeHTML(it.display_name)}</b>`;
+          li.onclick = () => {
+            const lat = parseFloat(it.lat),
+              lng = parseFloat(it.lon);
+            if (which === "pickup") {
+              pickup.value = it.display_name;
+              pickup.dataset.lat = lat;
+              pickup.dataset.lng = lng;
+              placeStart(lat, lng);
+              ping(lat, lng, "#2563eb");
+            } else {
+              dropoff.value = it.display_name;
+              dropoff.dataset.lat = lat;
+              dropoff.dataset.lng = lng;
+              placeGoal(lat, lng);
+              ping(lat, lng, "#10b981");
+            }
+            map.setView([lat, lng], 15);
+            list.innerHTML = "";
+          };
+          list.appendChild(li);
+        });
+      }
+
+      // ====== DOM refs ======
+      const pickup = document.getElementById("pickup");
+      const dropoff = document.getElementById("dropoff");
+      const pickupList = document.getElementById("pickupList");
+      const dropoffList = document.getElementById("dropoffList");
+
+      const searchBtn = document.querySelector(".search-btn");
+      const swapBtn = document.querySelector(".swap-button");
+      const alertEl = document.getElementById("searchAlert");
+
+      // Debounce dùng riêng cho mỗi input
+      function makeDebounce(delay = 400) {
+        let t;
+        return (fn) => {
+          clearTimeout(t);
+          t = setTimeout(fn, delay);
+        };
+      }
+      const debPickup = makeDebounce(400);
+      const debDrop = makeDebounce(400);
+
+      // Autocomplete events
+      pickup.addEventListener("input", () => {
+        const q = pickup.value.trim();
+        debPickup(() => {
+          if (q.length > 2) fetchSugg(q, "pickup");
+          else pickupList.innerHTML = "";
+        });
+      });
+      dropoff.addEventListener("input", () => {
+        const q = dropoff.value.trim();
+        debDrop(() => {
+          if (q.length > 2) fetchSugg(q, "dropoff");
+          else dropoffList.innerHTML = "";
+        });
+      });
+
+      // Đóng list khi click ngoài
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-input")) {
+          pickupList.innerHTML = "";
+          dropoffList.innerHTML = "";
+        }
+      });
+
+      // ====== Alert đẹp khi thiếu input ======
+      let alertTimer;
+      function showAlert(msg) {
+        if (msg)
+          alertEl.innerHTML =
+            '<i class="bi bi-exclamation-triangle me-2"></i>' + msg;
+        alertEl.setAttribute("aria-hidden", "false");
+        alertEl.classList.remove("fx-out");
+        alertEl.classList.add("fx-in");
+
+        clearTimeout(alertTimer);
+        alertTimer = setTimeout(() => {
+          alertEl.classList.remove("fx-in");
+          alertEl.classList.add("fx-out");
+          setTimeout(() => alertEl.setAttribute("aria-hidden", "true"), 220);
+        }, 2100);
+      }
+
+      // ====== Validate & điều hướng ======
+      const val = (el) => (el.value || "").trim();
+
+      function handleSearch() {
+        const a = val(pickup),
+          b = val(dropoff);
+        pickup.parentElement.classList.remove("is-invalid");
+        dropoff.parentElement.classList.remove("is-invalid");
+        if (a && b) {
+          const url = new URL("/test", window.location.origin);
+          url.searchParams.set("fromInput", a);
+          url.searchParams.set("toInput", b);
+
+          // NÊN truyền luôn lat/lng nếu người dùng đã chọn từ gợi ý (đã có dataset):
+          if (pickup.dataset.lat && pickup.dataset.lng) {
+            url.searchParams.set("fromLat", pickup.dataset.lat);
+            url.searchParams.set("fromLng", pickup.dataset.lng);
+          }
+          if (dropoff.dataset.lat && dropoff.dataset.lng) {
+            url.searchParams.set("toLat", dropoff.dataset.lat);
+            url.searchParams.set("toLng", dropoff.dataset.lng);
+          }
+
+          // ⭐ Thêm cờ tự chạy:
+          url.searchParams.set("autorun", "1");
+
+          window.location.href = url.toString();
+        }
+      }
+
+      function handleSwap() {
+        const t = pickup.value;
+        pickup.value = dropoff.value;
+        dropoff.value = t;
+        if (!val(pickup)) pickup.focus();
+        else if (!val(dropoff)) dropoff.focus();
+      }
+
+      // Events
+      searchBtn.addEventListener("click", handleSearch);
+      swapBtn.addEventListener("click", handleSwap);
+      [pickup, dropoff].forEach((el) => {
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleSearch();
+        });
+        el.addEventListener("input", () =>
+          el.parentElement.classList.remove("is-invalid")
+        );
+      });
+    </script>
+  </body>
+</html>

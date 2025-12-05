@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bus Route Finder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <!-- Leaflet -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-polylinedecorator@1.7.0/dist/leaflet.polylineDecorator.min.js"></script>
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+    <!-- Locate control -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css"
+    />
+    <script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
+  </head>
+  <!--css-->
+  <link rel="stylesheet" href="/static/test.css" />
+
+  <body>
+    <div id="loadingOverlay" aria-hidden="true">
+      <div id="loadingCard">
+        <!-- đổi src nếu tên file khác -->
+        <video
+          id="loadingVideo"
+          src="/static/bus.mp4"
+          autoplay
+          muted
+          loop
+          playsinline
+        ></video>
+      </div>
+      <div id="loadingCaption">Loading...</div>
+    </div>
+    <div class="wrap">
+      <div class="panel">
+        <button
+          id="btnBack"
+          class="bi bi-arrow-left back-button"
+          type="button"
+          aria-label="Back"
+        >
+          Back
+        </button>
+
+        <header class="panel-header">
+          <div class="panel-title">
+            <h1>Bus Route Finder</h1>
+          </div>
+          <p class="panel-subtitle">
+            Plan your trip across the city with live map feedback.
+          </p>
+        </header>
+        <section class="box search-card">
+          <div class="field-group sugg">
+            <label for="fromInput">From</label>
+            <input
+              id="fromInput"
+              type="text"
+              placeholder="Enter starting stop"
+              autocomplete="off"
+            />
+            <ul id="fromList"></ul>
+          </div>
+          <div class="field-group sugg">
+            <label for="toInput">To</label>
+            <input
+              id="toInput"
+              type="text"
+              placeholder="Enter destination"
+              autocomplete="off"
+            />
+            <ul id="toList"></ul>
+          </div>
+          <div class="action-row">
+            <button id="btnUseMyLocation" class="btn-ghost" type="button">
+              Use my location
+            </button>
+            <button id="btnSwap" class="btn-ghost" type="button">Swap</button>
+          </div>
+          <div class="action-row">
+            <button id="btnPingStart" class="btn-ghost" type="button">
+              Ping start
+            </button>
+            <button id="btnPingGoal" class="btn-ghost" type="button">
+              Ping goal
+            </button>
+          </div>
+          <div class="action-row action-row--single">
+            <button id="btnRun" class="btn btn-run" type="button">
+              Search
+            </button>
+          </div>
+        </section>
+        <section class="box options-card">
+          <h2 class="section-title">Algorithms</h2>
+          <div class="checkbox-grid">
+            <label class="checkbox">
+              <input type="checkbox" id="chkA" checked />
+              <span>A*</span>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="chkB" checked />
+              <span>Beam HC</span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label for="weight">Weight</label>
+            <select id="weight">
+              <option value="distance" selected>distance</option>
+              <option value="time">time</option>
+            </select>
+          </div>
+          <details class="advanced-group">
+            <summary>Advanced</summary>
+            <div class="row">
+              <div class="field-group">
+                <label for="radius">Radius (m)</label>
+                <input id="radius" type="number" value="3000" />
+              </div>
+              <div class="field-group">
+                <label for="beam_width">Beam width</label>
+                <input id="beam_width" type="number" value="7" />
+              </div>
+            </div>
+          </details>
+          <div class="legend legend-spaced">
+            <span class="legend-item">
+              <span class="dot dot-a"></span>
+              A*
+            </span>
+            <span class="legend-item">
+              <span class="dot dot-beam"></span>
+              Beam
+            </span>
+          </div>
+        </section>
+        <section class="box itinerary-card">
+          <h2 class="section-title">
+            Itinerary <span class="muted">(no GTFS)</span>
+          </h2>
+          <div id="itinerary" class="itin muted">
+            No data yet. Choose From/To and run a search.
+          </div>
+        </section>
+        <section class="box stats-card">
+          <div id="stats">Waiting...</div>
+        </section>
+      </div>
+      <div id="map"></div>
+    </div>
+    <script src="/static/test.js"></script>
+  </body>
+</html>
